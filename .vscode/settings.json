@@ -1,0 +1,20 @@
+{
+  "editor.fontSize": 14,
+  "window.titleBarStyle": "custom",
+  "workbench.colorCustomizations": {
+    "activityBar.background": "#1e8b8b",
+    "activityBar.foreground": "#FFFFFF",
+    "activityBar.inactiveForeground": "#F5D8DC",
+    "modernActivityBar.background": "#1e8b8b",
+    "modernActivityBar.inactiveBackground": "#1e8b8b",
+    "sideBar.background": "#1e8b8b",
+    "sideBar.foreground": "#FFFFFF",
+    "sideBarTitle.foreground": "#FFFFFF",
+    "sideBarSectionHeader.background": "#1e8b8b",
+    "sideBarSectionHeader.foreground": "#FFFFFF",
+    "titleBar.activeBackground": "#1e8b8b",
+    "titleBar.activeForeground": "#FFFFFF",
+    "titleBar.inactiveBackground": "#1e8b8b",
+    "titleBar.inactiveForeground": "#F5D8DC"
+  }
+}
