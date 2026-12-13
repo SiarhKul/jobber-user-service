@@ -3,7 +3,7 @@ import { config } from './config';
 import mongoose from 'mongoose';
 import { winstonLogger } from '@SiarhKul/jobber-shared';
 
-const log: Logger = winstonLogger('${config.ELASTIC_SEARCH_URL}', 'usersDatabaseServer', 'debug');
+const log: Logger = winstonLogger(config.ELASTIC_SEARCH_URL, 'usersDatabaseServer', 'debug');
 
 const databaseConnection = async (): Promise<void> => {
   try {

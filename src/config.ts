@@ -9,7 +9,7 @@ class Config {
   public GATEWAY_JWT_TOKEN: string;
   public JWT_TOKEN: string;
   public NODE_ENV: string;
-  public AP_GATEWAY_URL: string;
+  public API_GATEWAY_URL: string;
   public RABBITMQ_ENDPOINT: string;
   public CLOUD_NAME: string;
   public CLOUD_API_KEY: string;
@@ -25,7 +25,7 @@ class Config {
     this.GATEWAY_JWT_TOKEN = process.env.GATEWAY_JWT_TOKEN || '';
     this.JWT_TOKEN = process.env.JWT_TOKEN || '';
     this.NODE_ENV = process.env.NODE_ENV || 'development';
-    this.AP_GATEWAY_URL = process.env.AP_GATEWAY_URL || '';
+    this.API_GATEWAY_URL = process.env.API_GATEWAY_URL || '';
     this.RABBITMQ_ENDPOINT = process.env.RABBITMQ_ENDPOINT || '';
     this.CLOUD_NAME = process.env.CLOUD_NAME || '';
     this.CLOUD_API_KEY = process.env.CLOUD_API_KEY || '';

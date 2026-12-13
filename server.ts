@@ -10,12 +10,12 @@ import { checkConnection, createIndex } from './elasticsearch';
 import http from 'http';
 // import { createConnection } from './queues/connection';
 import { Channel } from 'amqplib';
-import config from './src/config';
+import { config } from './src/config';
 import { appRoutes } from './src/routes';
 
 const SERVER_PORT = 4003;
 
-const log: Logger = winstonLogger(`${config.ELASTIC_SEARCH_URL}`, 'userServer', 'debug');
+const log: Logger = winstonLogger(config.ELASTIC_SEARCH_URL, 'userServer', 'debug');
 
 export let authChannel: Channel;
 
