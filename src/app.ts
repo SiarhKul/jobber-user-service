@@ -8,6 +8,7 @@ const initialize = (): void => {
   databaseConnection();
 
   const app: Express = express();
+
   start(app);
 };
 
