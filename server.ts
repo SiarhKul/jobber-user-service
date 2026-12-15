@@ -8,16 +8,16 @@ import { Logger } from 'winston';
 import compression from 'compression';
 import { checkConnection, createIndex } from './elasticsearch';
 import http from 'http';
-// import { createConnection } from './queues/connection';
 import { Channel } from 'amqplib';
 import { config } from './src/config';
 import { appRoutes } from './src/routes';
+import { createConnection } from '@users/queues/connection';
 
 const SERVER_PORT = 4003;
 
 const log: Logger = winstonLogger(config.ELASTIC_SEARCH_URL, 'userServer', 'debug');
 
-export let authChannel: Channel;
+export let userChannel: Channel;
 
 export function start(app: Application): void {
   securityMiddleware(app);
@@ -29,7 +29,7 @@ export function start(app: Application): void {
   userErrorHandler(app);
 
   startServer(app);
-  // startQueues();
+  startQueues();
 }
 
 function securityMiddleware(app: Application): void {
@@ -96,6 +96,6 @@ function startServer(app: Application): void {
   }
 }
 
-// async function startQueues() {
-//   authChannel = (await createConnection()) as Channel;
-// }
+async function startQueues() {
+  userChannel = (await createConnection()) as Channel;
+}
