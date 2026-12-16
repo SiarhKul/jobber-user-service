@@ -6,18 +6,21 @@ import helmet from 'helmet';
 import cors from 'cors';
 import { Logger } from 'winston';
 import compression from 'compression';
+
 import { checkConnection, createIndex } from './elasticsearch';
+
 import http from 'http';
 import { Channel } from 'amqplib';
 import { config } from './src/config';
 import { appRoutes } from './src/routes';
 import { createConnection } from '@users/queues/connection';
+import { consumeBuyerDirectMessage } from '@users/queues/user.consumer';
 
 const SERVER_PORT = 4003;
 
 const log: Logger = winstonLogger(config.ELASTIC_SEARCH_URL, 'userServer', 'debug');
 
-export let userChannel: Channel;
+// export let userChannel: Channel;
 
 export function start(app: Application): void {
   securityMiddleware(app);
@@ -97,5 +100,6 @@ function startServer(app: Application): void {
 }
 
 async function startQueues() {
-  userChannel = (await createConnection()) as Channel;
+  const userChannel = (await createConnection()) as Channel;
+  await consumeBuyerDirectMessage(userChannel);
 }

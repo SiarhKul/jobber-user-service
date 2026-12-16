@@ -1,9 +1,10 @@
 import { winstonLogger } from '@SiarhKul/jobber-shared';
 import client, { Channel, ChannelModel } from 'amqplib';
 import { Logger } from 'winston';
+
 import { config } from '../config';
 
-const log: Logger = winstonLogger(`${config.ELASTIC_SEARCH_URL}`, 'authQueueConnection', 'debug');
+const log: Logger = winstonLogger(`${config.ELASTIC_SEARCH_URL}`, 'userQueueConnection', 'debug');
 
 async function createConnection(): Promise<Channel | undefined> {
   try {

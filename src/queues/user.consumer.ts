@@ -1,0 +1,64 @@
+import { Channel, ConsumeMessage, Replies } from 'amqplib';
+import { Logger } from 'winston';
+import { createConnection } from '@users/queues/connection';
+import { createBuyer, updateBuyerPurchasedGigsProp } from '@users/services/buyer.service';
+import { winstonLogger, IBuyerDocument } from '@SiarhKul/jobber-shared';
+
+import { config } from '../config';
+
+const log: Logger = winstonLogger(`${config.ELASTIC_SEARCH_URL}`, 'usersServiceConsumer', 'debug');
+
+export const consumeBuyerDirectMessage = async (channel: Channel): Promise<void> => {
+  try {
+    if (!channel) {
+      channel = (await createConnection()) as Channel;
+    }
+
+    const exchangeName = 'jobber-buyer-update';
+    const routingKey = 'user-buyer';
+    const queueName = 'user-buyer-queue';
+
+    await channel.assertExchange(exchangeName, 'direct');
+
+    const jobberQueue: Replies.AssertQueue = await channel.assertQueue(queueName, {
+      durable: true,
+      autoDelete: false
+    });
+
+    await channel.bindQueue(jobberQueue.queue, exchangeName, routingKey);
+
+    channel.consume(jobberQueue.queue, async (msg: ConsumeMessage | null) => {
+      if (!msg) return;
+
+      try {
+        const { type } = JSON.parse(msg.content.toString());
+
+        if (type === 'auth') {
+          const { username, email, profilePicture, country, createdAt } = JSON.parse(
+            msg.content.toString()
+          );
+
+          const buyer: IBuyerDocument = {
+            username,
+            email,
+            profilePicture,
+            country,
+            purchasedGigs: [],
+            createdAt
+          };
+
+          await createBuyer(buyer);
+        } else {
+          const { buyerId, purchasedGigs } = JSON.parse(msg!.content.toString());
+          await updateBuyerPurchasedGigsProp(buyerId, purchasedGigs, type);
+        }
+        channel.ack(msg);
+      } catch (error) {
+        log.log('error', 'UsersService UserConsumer failed to process buyer message:', error);
+        channel.nack(msg, false, false);
+      }
+    });
+  } catch (error) {
+    log.log('error', 'UsersService UserConsumer consumeBuyerDirectMessage() method error:', error);
+  }
+};
