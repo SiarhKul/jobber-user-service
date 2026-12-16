@@ -4,14 +4,14 @@ import { createConnection } from '@users/queues/connection';
 import { publishDirectMessage } from '@users/queues/user.producer';
 import { createBuyer, updateBuyerPurchasedGigsProp } from '@users/services/buyer.service';
 import {
+  getRandomSellers,
   updateSellerCancelledJobsProp,
   updateSellerCompletedJobsProp,
   updateSellerOngoingJobs,
   updateSellerReview,
   updateTotalGigsCount
 } from '@users/services/seller.service';
-
-import { winstonLogger, IBuyerDocument } from '@SiarhKul/jobber-shared';
+import { winstonLogger, IBuyerDocument, ISellerDocument } from '@SiarhKul/jobber-shared';
 
 import { config } from '../config';
 
@@ -165,6 +165,54 @@ export const consumeReviewFanoutMessage = async (channel: Channel): Promise<void
             'jobber-update-gig',
             'update-gig',
             JSON.stringify({ type: 'updateGig', gigReview: msg.content.toString() }),
+            'Message sent to gig service.'
+          );
+        }
+
+        channel.ack(msg);
+      } catch (error) {
+        log.log('error', 'UsersService UserConsumer failed to process seller message:', error);
+        channel.nack(msg, false, false);
+      }
+    });
+  } catch (error) {
+    log.log('error', 'UsersService UserConsumer consumeReviewFanoutMessage() method error:', error);
+  }
+};
+
+export const consumeSeedGigDirectMessages = async (channel: Channel): Promise<void> => {
+  try {
+    if (!channel) {
+      channel = (await createConnection()) as Channel;
+    }
+
+    const exchangeName = 'jobber-review';
+    const routingKey = 'get-sellers';
+    const queueName = 'user-gig-queue';
+
+    await channel.assertExchange(exchangeName, 'direct');
+
+    const jobberQueue: Replies.AssertQueue = await channel.assertQueue(queueName, {
+      durable: true,
+      autoDelete: false
+    });
+
+    await channel.bindQueue(jobberQueue.queue, exchangeName, routingKey);
+
+    channel.consume(jobberQueue.queue, async (msg: ConsumeMessage | null) => {
+      if (!msg) return;
+
+      try {
+        const { type } = JSON.parse(msg.content.toString());
+
+        if (type === 'getSellers') {
+          const { count } = JSON.parse(msg.content.toString());
+          const sellers: ISellerDocument[] = await getRandomSellers(parseInt(content, 10));
+          await publishDirectMessage(
+            channel,
+            'jobber-seed-gig',
+            'receive-sellers',
+            JSON.stringify({ type: 'receiveSellers', sellers, count }),
             'Message sent to gig service.'
           );
         }
