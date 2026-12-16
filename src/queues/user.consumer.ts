@@ -207,7 +207,7 @@ export const consumeSeedGigDirectMessages = async (channel: Channel): Promise<vo
 
         if (type === 'getSellers') {
           const { count } = JSON.parse(msg.content.toString());
-          const sellers: ISellerDocument[] = await getRandomSellers(parseInt(content, 10));
+          const sellers: ISellerDocument[] = await getRandomSellers(parseInt(count, 10));
           await publishDirectMessage(
             channel,
             'jobber-seed-gig',
