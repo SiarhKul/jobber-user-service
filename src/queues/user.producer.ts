@@ -10,7 +10,7 @@ const publishDirectMessage = async (
   exchangeName: string,
   routingKey: string,
   message: string,
-  logMessag: string
+  logMessage: string
 ): Promise<void> => {
   try {
     if (!channel) {

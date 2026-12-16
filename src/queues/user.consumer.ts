@@ -5,8 +5,8 @@ import { createBuyer, updateBuyerPurchasedGigsProp } from '@users/services/buyer
 import {
   updateSellerCancelledJobsProp,
   updateSellerCompletedJobsProp,
-  updateSellerOngoingJobsProp,
-  updateSellerTotalGigsCount
+  updateSellerOngoingJobs,
+  updateTotalGigsCount
 } from '@users/services/seller.service';
 
 import { winstonLogger, IBuyerDocument } from '@SiarhKul/jobber-shared';
@@ -105,7 +105,7 @@ export const consumeSellerDirectMessage = async (channel: Channel): Promise<void
         } = JSON.parse(msg.content.toString());
 
         if (type === 'create-order') {
-          await updateSellerOngoingJobsProp(sellerId, ongoingJobs);
+          await updateSellerOngoingJobs(sellerId, ongoingJobs);
         } else if (type === 'approve-order') {
           await updateSellerCompletedJobsProp({
             sellerId,
@@ -115,7 +115,7 @@ export const consumeSellerDirectMessage = async (channel: Channel): Promise<void
             recentDelivery
           });
         } else if (type === 'update-gig-count') {
-          await updateSellerTotalGigsCount(gigSellerId, count);
+          await updateTotalGigsCount(gigSellerId, count);
         } else if (type === 'cancel-order') {
           await updateSellerCancelledJobsProp(sellerId);
         }
