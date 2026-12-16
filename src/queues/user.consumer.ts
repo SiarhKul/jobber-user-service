@@ -186,7 +186,7 @@ export const consumeSeedGigDirectMessages = async (channel: Channel): Promise<vo
       channel = (await createConnection()) as Channel;
     }
 
-    const exchangeName = 'jobber-review';
+    const exchangeName = 'jobber-gig';
     const routingKey = 'get-sellers';
     const queueName = 'user-gig-queue';
 

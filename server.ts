@@ -14,7 +14,12 @@ import { Channel } from 'amqplib';
 import { config } from './src/config';
 import { appRoutes } from './src/routes';
 import { createConnection } from '@users/queues/connection';
-import { consumeBuyerDirectMessage } from '@users/queues/user.consumer';
+import {
+  consumeBuyerDirectMessage,
+  consumeReviewFanoutMessage,
+  consumeSeedGigDirectMessages,
+  consumeSellerDirectMessage
+} from '@users/queues/user.consumer';
 
 const SERVER_PORT = 4003;
 
@@ -102,4 +107,7 @@ function startServer(app: Application): void {
 async function startQueues() {
   const userChannel = (await createConnection()) as Channel;
   await consumeBuyerDirectMessage(userChannel);
+  await consumeSellerDirectMessage(userChannel);
+  await consumeReviewFanoutMessage(userChannel);
+  await consumeSeedGigDirectMessages(userChannel);
 }
