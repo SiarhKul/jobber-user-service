@@ -2,6 +2,13 @@ import { Channel, ConsumeMessage, Replies } from 'amqplib';
 import { Logger } from 'winston';
 import { createConnection } from '@users/queues/connection';
 import { createBuyer, updateBuyerPurchasedGigsProp } from '@users/services/buyer.service';
+import {
+  updateSellerCancelledJobsProp,
+  updateSellerCompletedJobsProp,
+  updateSellerOngoingJobsProp,
+  updateSellerTotalGigsCount
+} from '@users/services/seller.service';
+
 import { winstonLogger, IBuyerDocument } from '@SiarhKul/jobber-shared';
 
 import { config } from '../config';
@@ -55,6 +62,67 @@ export const consumeBuyerDirectMessage = async (channel: Channel): Promise<void>
         channel.ack(msg);
       } catch (error) {
         log.log('error', 'UsersService UserConsumer failed to process buyer message:', error);
+        channel.nack(msg, false, false);
+      }
+    });
+  } catch (error) {
+    log.log('error', 'UsersService UserConsumer consumeBuyerDirectMessage() method error:', error);
+  }
+};
+
+export const consumeSellerDirectMessage = async (channel: Channel): Promise<void> => {
+  try {
+    if (!channel) {
+      channel = (await createConnection()) as Channel;
+    }
+
+    const exchangeName = 'jobber-seller-update';
+    const routingKey = 'user-seller';
+    const queueName = 'user-seller-queue';
+
+    await channel.assertExchange(exchangeName, 'direct');
+
+    const jobberQueue: Replies.AssertQueue = await channel.assertQueue(queueName, {
+      durable: true,
+      autoDelete: false
+    });
+
+    await channel.bindQueue(jobberQueue.queue, exchangeName, routingKey);
+
+    channel.consume(jobberQueue.queue, async (msg: ConsumeMessage | null) => {
+      if (!msg) return;
+
+      try {
+        const {
+          type,
+          sellerId,
+          ongoingJobs,
+          completedJobs,
+          totalEarnings,
+          recentDelivery,
+          gigSellerId,
+          count
+        } = JSON.parse(msg.content.toString());
+
+        if (type === 'create-order') {
+          await updateSellerOngoingJobsProp(sellerId, ongoingJobs);
+        } else if (type === 'approve-order') {
+          await updateSellerCompletedJobsProp({
+            sellerId,
+            ongoingJobs,
+            completedJobs,
+            totalEarnings,
+            recentDelivery
+          });
+        } else if (type === 'update-gig-count') {
+          await updateSellerTotalGigsCount(gigSellerId, count);
+        } else if (type === 'cancel-order') {
+          await updateSellerCancelledJobsProp(sellerId);
+        }
+
+        channel.ack(msg);
+      } catch (error) {
+        log.log('error', 'UsersService UserConsumer failed to process seller message:', error);
         channel.nack(msg, false, false);
       }
     });

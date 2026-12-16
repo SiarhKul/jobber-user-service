@@ -76,6 +76,10 @@ export const updateTotalGigsCount = async (sellerId: string, count: number): Pro
   await sellerModel.updateOne({ _id: sellerId }, { $inc: { totalGigs: count } }).exec();
 };
 
+export const updateSellerCancelledJobsProp = async (sellerId: string): Promise<void> => {
+  await sellerModel.updateOne({ _id: sellerId }, { $inc: { ongoingJobs: -1, cancelledJobs: 1 } }).exec();
+};
+
 export const updateSellerOngoingJobs = async (
   sellerId: string,
   ongoingJobs: number
